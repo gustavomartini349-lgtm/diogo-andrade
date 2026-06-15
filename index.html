@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbearia Diogo Andrade - Sistema de Gestão</title>
+    <!-- CSS Customizado -->
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="loginView" class="login-container">
+        <div class="login-card fade-in">
+            <div style="margin-bottom: 15px;">
+                <img src="logo.png" class="login-logo-img" alt="Barbearia Diogo Andrade">
+            </div>
+            <div class="login-subtitle">Gestão Financeira & Clientes</div>
+            
+            <div id="loginError" class="login-error">
+                <i class="fa-solid fa-triangle-exclamation"></i> Usuário ou senha incorretos.
+            </div>
+            
+            <form id="loginForm" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label for="username" class="form-label">Usuário</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" class="form-control" placeholder="Seu usuário" required>
+                        <i class="fa-solid fa-user input-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Senha</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="form-control" placeholder="Sua senha" required>
+                        <i class="fa-solid fa-lock input-icon"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" id="btnLogin" class="btn-primary">Entrar no Sistema</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAINEL PRINCIPAL DO APP -->
+    <div id="appView" class="app-container" style="display: none;">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand" style="justify-content: center; padding-bottom: 25px;">
+                <img src="logo.png" class="sidebar-logo-img" alt="Barbearia Diogo Andrade">
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <button class="sidebar-item-btn active" data-view="dashboard">
+                        <i class="fa-solid fa-chart-line"></i> Dashboard
+                    </button>
+                </li>
+                <li>
+                    <button class="sidebar-item-btn" data-view="transactions">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Financeiro
+                    </button>
+                </li>
+                <li>
+                    <button class="sidebar-item-btn" data-view="clients">
+                        <i class="fa-solid fa-users"></i> Clientes
+                    </button>
+                </li>
+                <li id="menu-item-users">
+                    <button class="sidebar-item-btn" data-view="users">
+                        <i class="fa-solid fa-user-gear"></i> Controle de Acessos
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-user-avatar">AD</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-user-name">Administrador</div>
+                    <div class="user-role" id="nav-user-role">Administrador</div>
+                </div>
+                <button class="btn-logout" id="btnLogout" title="Sair do sistema">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+            
+            <!-- HEADER DA PÁGINA -->
+            <div class="header-container">
+                <div>
+                    <h1 class="page-title" id="page-title">Dashboard</h1>
+                    <div class="page-subtitle" id="page-subtitle">Bem-vindo de volta! Aqui está o resumo da sua barbearia.</div>
+                </div>
+                <div id="header-actions">
+                    <!-- Botões adicionados dinamicamente via JS (ex: Nova Transação) -->
+                </div>
+            </div>
+
+            <!-- VISÃO: DASHBOARD -->
+            <section id="view-dashboard" class="fade-in">
+                <!-- Cartões de Estatísticas -->
+                <div class="stats-grid">
+                    <div class="stat-card balance">
+                        <div class="stat-info">
+                            <span class="stat-label">Saldo Caixa</span>
+                            <span class="stat-value" id="dash-balance">R$ 0,00</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card income">
+                        <div class="stat-info">
+                            <span class="stat-label">Entradas (Mês)</span>
+                            <span class="stat-value" id="dash-income">R$ 0,00</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card expense">
+                        <div class="stat-info">
+                            <span class="stat-label">Despesas (Mês)</span>
+                            <span class="stat-value" id="dash-expense">R$ 0,00</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráficos e Transações Recentes -->
+                <div class="dashboard-grid">
+                    <!-- Gráfico Financeiro -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> Distribuição Mensal</h3>
+                        </div>
+                        <div style="position: relative; height: 300px; display: flex; justify-content: center; align-items: center;">
+                            <canvas id="financialChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Transações Recentes -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fa-solid fa-receipt"></i> Últimas Atividades</h3>
+                        </div>
+                        <div class="transaction-list" id="dash-recent-transactions">
+                            <!-- Inserido dinamicamente via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISÃO: FINANCEIRO (TRANSAÇÕES) -->
+            <section id="view-transactions" class="fade-in" style="display: none;">
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <select id="filter-type" class="form-control" style="padding-left: 15px; width: 180px;">
+                            <option value="all">Todas as transações</option>
+                            <option value="in">Apenas Entradas</option>
+                            <option value="out">Apenas Despesas</option>
+                        </select>
+                        
+                        <input type="text" id="filter-search" class="form-control" style="padding-left: 15px; width: 220px;" placeholder="Buscar descrição...">
+                    </div>
+                    <div class="filter-group">
+                        <input type="month" id="filter-month" class="form-control" style="padding-left: 15px; width: 180px;">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="custom-table" id="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th style="width: 80px;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-table-body">
+                            <!-- Inserido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VISÃO: CLIENTES -->
+            <section id="view-clients" class="fade-in" style="display: none;">
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <input type="text" id="search-client" class="form-control" style="padding-left: 15px; width: 300px;" placeholder="Buscar cliente por nome ou telefone...">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="custom-table" id="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th>Última Visita</th>
+                                <th style="width: 80px;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-table-body">
+                            <!-- Inserido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VISÃO: CONTROLE DE ACESSOS (ADMIN APENAS) -->
+            <section id="view-users" class="fade-in" style="display: none;">
+                <div class="table-container" style="margin-bottom: 30px;">
+                    <table class="custom-table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Usuário</th>
+                                <th>Perfil / Nível</th>
+                                <th style="width: 80px;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Inserido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Seção de Backup de Dados -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-database"></i> Backup e Segurança dos Dados</h3>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5;">
+                        Exporte todo o banco de dados do seu sistema (fluxo de caixa, histórico de clientes e contas) em um arquivo JSON. Você pode salvar esse arquivo em qualquer pasta do computador para garantir que nunca perderá seus dados ou para transferi-los para outro navegador.
+                    </p>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn-action" onclick="exportBackup()">
+                            <i class="fa-solid fa-file-arrow-down"></i> Exportar Banco de Dados
+                        </button>
+                        <button class="btn-secondary" onclick="triggerImport()">
+                            <i class="fa-solid fa-file-import"></i> Importar Banco de Dados (Restaurar)
+                        </button>
+                        <input type="file" id="import-file-input" accept=".json" onchange="importBackup(event)" style="display: none;">
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL: NOVA TRANSAÇÃO (ENTRADA / DESPESA) -->
+    <div class="modal" id="modal-transaction">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-transaction-title">Lançar Transação</h3>
+                <button class="modal-close" onclick="closeModal('modal-transaction')">&times;</button>
+            </div>
+            <form id="transaction-form" onsubmit="event.preventDefault(); saveTransaction();">
+                <div class="form-group">
+                    <label class="form-label" for="trans-type">Tipo de Lançamento</label>
+                    <select id="trans-type" class="form-control" required>
+                        <option value="in">Entrada (Serviço, Venda de Produto)</option>
+                        <option value="out">Despesa (Aluguel, Luz, Suprimentos)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="trans-desc">Descrição</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="trans-desc" class="form-control" style="padding-left: 15px;" placeholder="Ex: Corte Degradê + Barba" required list="common-descs">
+                        <datalist id="common-descs">
+                            <option value="Corte de Cabelo Masculino">
+                            <option value="Barba Completa">
+                            <option value="Combo Cabelo + Barba">
+                            <option value="Pomada Modeladora">
+                            <option value="Aluguel do Salão">
+                            <option value="Conta de Energia">
+                            <option value="Produtos de Limpeza">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="trans-value">Valor (R$)</label>
+                    <div class="input-wrapper">
+                        <input type="number" step="0.01" id="trans-value" class="form-control" style="padding-left: 15px;" placeholder="0,00" required min="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="trans-date">Data do Lançamento</label>
+                    <div class="input-wrapper">
+                        <input type="date" id="trans-date" class="form-control" style="padding-left: 15px;" required>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modal-transaction')">Cancelar</button>
+                    <button type="submit" class="btn-action">Confirmar Lançamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: NOVO CLIENTE -->
+    <div class="modal" id="modal-client">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Cadastrar Cliente</h3>
+                <button class="modal-close" onclick="closeModal('modal-client')">&times;</button>
+            </div>
+            <form id="client-form" onsubmit="event.preventDefault(); saveClient();">
+                <div class="form-group">
+                    <label class="form-label" for="client-name">Nome Completo</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="client-name" class="form-control" style="padding-left: 15px;" placeholder="Nome do cliente" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="client-phone">Telefone / WhatsApp</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="client-phone" class="form-control" style="padding-left: 15px;" placeholder="(99) 99999-9999">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="client-email">E-mail (Opcional)</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="client-email" class="form-control" style="padding-left: 15px;" placeholder="cliente@email.com">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modal-client')">Cancelar</button>
+                    <button type="submit" class="btn-action">Cadastrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: NOVO USUÁRIO -->
+    <div class="modal" id="modal-user">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Adicionar Acesso / Login</h3>
+                <button class="modal-close" onclick="closeModal('modal-user')">&times;</button>
+            </div>
+            <form id="user-form" onsubmit="event.preventDefault(); saveUser();">
+                <div class="form-group">
+                    <label class="form-label" for="user-username">Nome de Usuário</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="user-username" class="form-control" style="padding-left: 15px;" placeholder="Ex: joao.barbeiro" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="user-password">Senha de Acesso</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="user-password" class="form-control" style="padding-left: 15px;" placeholder="Defina a senha" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="user-role">Nível de Permissão</label>
+                    <select id="user-role" class="form-control" required>
+                        <option value="operator">Operador / Barbeiro (Sem acesso administrativo)</option>
+                        <option value="admin">Administrador (Acesso total)</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modal-user')">Cancelar</button>
+                    <button type="submit" class="btn-action">Criar Acesso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script de Gráficos (Chart.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- JS Lógico -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
